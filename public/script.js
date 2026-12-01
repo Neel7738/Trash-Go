@@ -116,7 +116,7 @@ function getLocation() {
     const btn = document.getElementById('location-btn');
     const display = document.getElementById('location-display');
     btn.innerText = '🛰️ Locating...';
-    
+
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition((position) => {
             document.getElementById('latitude').value = position.coords.latitude;
@@ -151,9 +151,9 @@ const retakeBtn = document.getElementById('retake-photo');
 if (openBtn) {
     openBtn.addEventListener('click', async () => {
         try {
-            cameraStream = await navigator.mediaDevices.getUserMedia({ 
-                video: { facingMode: 'environment' }, 
-                audio: false 
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: 'environment' },
+                audio: false
             });
             video.srcObject = cameraStream;
             video.style.display = 'block';
@@ -175,7 +175,7 @@ if (captureBtn) {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
-        
+
         canvas.toBlob((blob) => {
             capturedBlob = blob;
             const url = URL.createObjectURL(blob);
@@ -185,7 +185,7 @@ if (captureBtn) {
             scannerOverlay.style.display = 'none';
             captureBtn.style.display = 'none';
             retakeBtn.style.display = 'block';
-            
+
             // Stop camera stream
             if (cameraStream) {
                 cameraStream.getTracks().forEach(track => track.stop());
@@ -242,7 +242,7 @@ if (document.getElementById('report-form')) {
                 // Trigger Success Animation
                 const overlay = document.getElementById('success-overlay');
                 overlay.style.display = 'flex';
-                
+
                 setTimeout(() => {
                     location.reload();
                 }, 2500);
@@ -280,7 +280,7 @@ async function loadMyReports() {
             const userData = await userRes.json();
             const points = userData.ecoPoints || 0;
             document.getElementById('user-points').innerHTML = `🌱 ${points} Pts`;
-            
+
             // Update available points in rewards section
             if (document.getElementById('available-points')) {
                 document.getElementById('available-points').innerText = points;
@@ -305,16 +305,16 @@ async function loadMyReports() {
             const progressInLevel = points % 100;
             const progressBar = document.getElementById('points-progress');
             if (progressBar) progressBar.style.width = `${progressInLevel}%`;
-            
+
             // Render Level Badge next to User Name
             let badge = '🌱 Sprout Guardian';
             if (level >= 6 && level <= 10) badge = '🌿 Green Ranger';
             if (level >= 11) badge = '🌲 Eco Legend';
-            
+
             if (document.getElementById('user-name')) {
                 document.getElementById('user-name').innerHTML = `${userData.name} <span class="level-badge" style="font-size: 0.75rem; background: rgba(0, 255, 115, 0.15); color: var(--primary); padding: 4px 10px; border-radius: 50px; margin-left: 10px; font-weight: 700; border: 1px solid rgba(0,255,115,0.3);">${badge} (Lv. ${level})</span>`;
             }
-            
+
             // Add level indicator if you want, but sticking to progress for now
         }
 
@@ -323,7 +323,7 @@ async function loadMyReports() {
         });
         const reports = await res.json();
         const list = document.getElementById('reports-list');
-        
+
         if (reports.length === 0) {
             list.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 3rem; opacity: 0.5;">No actions logged yet. Start your journey above! 🌿</p>';
             return;
@@ -391,12 +391,12 @@ async function loadAllReports() {
             return;
         }
         const clusters = await res.json();
-        
+
         const container = document.getElementById('location-groups-container');
         if (!container) return; // Not on admin page
-        
+
         container.innerHTML = '';
-        
+
         if (clusters.length === 0) {
             container.innerHTML = '<p class="text-center text-muted" style="padding: 3rem;">No reports submitted globally yet. 🌍</p>';
             return;
@@ -420,7 +420,7 @@ async function loadAllReports() {
             header.style.transition = 'background 0.3s';
             header.onmouseover = () => header.style.background = 'rgba(0, 255, 115, 0.05)';
             header.onmouseout = () => header.style.background = 'rgba(0, 0, 0, 0.2)';
-            
+
             header.innerHTML = `
                 <h3 style="margin: 0; color: var(--primary); font-size: 1.4rem;">📍 ${cluster.locationName} <span style="font-size: 1rem; font-weight: 500; color: var(--text-muted); margin-left: 10px;">(${cluster.reports.length} Reports)</span></h3>
                 <span id="icon-${cluster.id}" style="font-size: 1.2rem; color: var(--text-muted);">▼</span>
@@ -432,7 +432,7 @@ async function loadAllReports() {
             content.style.display = 'none';
             content.style.padding = '2rem';
             content.style.borderTop = '1px solid var(--panel-border)';
-            
+
             const grid = document.createElement('div');
             grid.style.display = 'grid';
             grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))';
@@ -477,14 +477,14 @@ async function loadAllReports() {
                             </div>
                         ` : ''}
                         <div class="status-control mt-4">
-                            ${report.status === 'Completed' ? 
-                                `<span class="status-badge" style="position: relative; top: 0; right: 0; display: block; text-align: center; background: rgba(0, 255, 115, 0.2); color: var(--primary);">Completed</span>` : 
-                                `<select class="form-input" id="status-${report._id}" onchange="toggleCleanedImageInput('${report._id}')" style="padding: 0.8rem; margin-bottom: 0.5rem; font-weight: bold;">
+                            ${report.status === 'Completed' ?
+                        `<span class="status-badge" style="position: relative; top: 0; right: 0; display: block; text-align: center; background: rgba(0, 255, 115, 0.2); color: var(--primary);">Completed</span>` :
+                        `<select class="form-input" id="status-${report._id}" onchange="toggleCleanedImageInput('${report._id}')" style="padding: 0.8rem; margin-bottom: 0.5rem; font-weight: bold;">
                                     <option value="Pending" ${report.status === 'Pending' ? 'selected' : ''}>Pending ⏳</option>
                                     <option value="In Progress" ${report.status === 'In Progress' ? 'selected' : ''}>In Progress ⚡</option>
                                     <option value="Completed" ${report.status === 'Completed' ? 'selected' : ''}>Completed 🌳</option>
                                 </select>`
-                            }
+                    }
                             <div id="cleaned-image-input-${report._id}" style="display: none; margin-top: 10px;">
                                 <label style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; display: block;">Upload Cleaned Verification Image</label>
                                 <input type="file" id="file-${report._id}" accept="image/*" class="form-input" style="padding: 0.5rem;">
@@ -502,7 +502,7 @@ async function loadAllReports() {
             });
 
             content.appendChild(grid);
-            
+
             // Toggle Logic
             header.addEventListener('click', () => {
                 const isHidden = content.style.display === 'none';
@@ -532,7 +532,7 @@ function toggleCleanedImageInput(id) {
 async function saveAdminUpdate(id) {
     const status = document.getElementById(`status-${id}`).value;
     const fileInput = document.getElementById(`file-${id}`);
-    
+
     const formData = new FormData();
     formData.append('status', status);
 
@@ -587,9 +587,9 @@ async function submitRating(id, rating) {
     try {
         const res = await fetch(`${API_URL}/api/reports/${id}/rate`, {
             method: 'PUT',
-            headers: { 
+            headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${user.token}` 
+                'Authorization': `Bearer ${user.token}`
             },
             body: JSON.stringify({ rating })
         });
@@ -627,9 +627,9 @@ async function redeemReward(points, reward) {
     try {
         const res = await fetch(`${API_URL}/api/auth/redeem`, {
             method: 'POST',
-            headers: { 
+            headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${currentUser.token}` 
+                'Authorization': `Bearer ${currentUser.token}`
             },
             credentials: 'include',
             body: JSON.stringify({ points, reward })
@@ -666,15 +666,15 @@ async function loadLeaderboard() {
         const res = await fetch(`${API_URL}/api/auth/leaderboard`);
         const users = await res.json();
         const list = document.getElementById('leaderboard-list');
-        if(!list) return;
-        
+        if (!list) return;
+
         list.innerHTML = users.map((u, index) => {
             const points = u.ecoPoints || 0;
             const level = Math.floor(points / 100) + 1;
             let badge = '🌱 Sprout Guardian';
             if (level >= 6 && level <= 10) badge = '🌿 Green Ranger';
             if (level >= 11) badge = '🌲 Eco Legend';
-            
+
             return `
                 <li>
                     <span class="rank">#${index + 1}</span>
@@ -697,15 +697,15 @@ async function loadAdminWarriors() {
         });
         const users = await res.json();
         const list = document.getElementById('admin-warriors-list');
-        if(!list) return;
-        
+        if (!list) return;
+
         list.innerHTML = users.map((u, index) => {
             const points = u.ecoPoints || 0;
             const level = Math.floor(points / 100) + 1;
             let badge = '🌱 Sprout Guardian';
             if (level >= 6 && level <= 10) badge = '🌿 Green Ranger';
             if (level >= 11) badge = '🌲 Eco Legend';
-            
+
             return `
                 <tr>
                     <td style="padding: 1rem 0.5rem; font-weight: 700; color: var(--primary);">#${index + 1}</td>
@@ -722,7 +722,7 @@ async function loadAdminWarriors() {
     } catch (err) {
         console.error(err);
         const list = document.getElementById('admin-warriors-list');
-        if(list) list.innerHTML = `<tr><td colspan="5" style="text-align: center; color: red;">Failed to load eco-warriors list.</td></tr>`;
+        if (list) list.innerHTML = `<tr><td colspan="5" style="text-align: center; color: red;">Failed to load eco-warriors list.</td></tr>`;
     }
 }
 
@@ -738,13 +738,13 @@ async function loadAdminRedemptions() {
     } catch (err) {
         console.error(err);
         const list = document.getElementById('admin-redemptions-list');
-        if(list) list.innerHTML = `<tr><td colspan="6" style="text-align: center; color: red;">Failed to load redemptions log.</td></tr>`;
+        if (list) list.innerHTML = `<tr><td colspan="6" style="text-align: center; color: red;">Failed to load redemptions log.</td></tr>`;
     }
 }
 
 function renderRedemptionsTable(data) {
     const list = document.getElementById('admin-redemptions-list');
-    if(!list) return;
+    if (!list) return;
 
     if (data.length === 0) {
         list.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">No redemptions found.</td></tr>`;
@@ -755,7 +755,7 @@ function renderRedemptionsTable(data) {
         const userName = r.userId ? r.userId.name : 'Unknown User';
         const userEmail = r.userId ? r.userId.email : '';
         const isApproved = r.status === 'Approved';
-        
+
         return `
             <tr>
                 <td style="padding: 1rem 0.5rem;">
@@ -771,10 +771,10 @@ function renderRedemptionsTable(data) {
                     </span>
                 </td>
                 <td style="padding: 1rem 0.5rem;">
-                    ${isApproved 
-                        ? `<button class="btn-secondary disabled" style="padding: 4px 10px; font-size: 0.75rem;" disabled>Disbursed</button>`
-                        : `<button class="btn-primary" onclick="disburseRedemption('${r._id}')" style="padding: 4px 10px; font-size: 0.75rem;">Disburse</button>`
-                    }
+                    ${isApproved
+                ? `<button class="btn-secondary disabled" style="padding: 4px 10px; font-size: 0.75rem;" disabled>Disbursed</button>`
+                : `<button class="btn-primary" onclick="disburseRedemption('${r._id}')" style="padding: 4px 10px; font-size: 0.75rem;">Disburse</button>`
+            }
                 </td>
             </tr>
         `;
@@ -793,7 +793,7 @@ function filterRedemptions() {
         const userEmail = r.userId ? r.userId.email.toLowerCase() : '';
         const code = r.code.toLowerCase();
         const reward = r.reward.toLowerCase();
-        
+
         return userName.includes(query) || userEmail.includes(query) || code.includes(query) || reward.includes(query);
     });
 
@@ -801,17 +801,17 @@ function filterRedemptions() {
 }
 
 async function disburseRedemption(id) {
-    if(!confirm('Mark this reward as disbursed/completed?')) return;
+    if (!confirm('Mark this reward as disbursed/completed?')) return;
 
     try {
         const res = await fetch(`${API_URL}/api/auth/redemptions/${id}`, {
             method: 'PUT',
-            headers: { 
+            headers: {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${user.token}`
             }
         });
-        
+
         if (res.ok) {
             alert('Reward marked as Disbursed/Approved!');
             loadAdminRedemptions();
@@ -830,17 +830,17 @@ async function checkCleanupNotifications() {
             headers: { 'Authorization': `Bearer ${user.token}` }
         });
         const reports = await res.json();
-        
+
         if (reports && reports.length > 0) {
             const r = reports[0];
-            
+
             const descEl = document.getElementById('alert-modal-desc');
             const sliderWrapper = document.getElementById('alert-modal-slider-wrapper');
             const modal = document.getElementById('alert-modal-container');
-            
+
             if (descEl && sliderWrapper && modal) {
                 descEl.innerText = `Hooray! The garbage hotspot you reported ("${r.description}") has been successfully cleaned up and verified! You have been awarded +50 Eco-Points.`;
-                
+
                 // Construct the comparison slider HTML
                 sliderWrapper.innerHTML = `
                     <div class="comparison-slider" style="margin: 0;">
@@ -851,10 +851,10 @@ async function checkCleanupNotifications() {
                         <div class="slider-handle-button" id="btn-alert-${r._id}"></div>
                     </div>
                 `;
-                
+
                 // Show the modal
                 modal.style.display = 'flex';
-                
+
                 // Set up the default slider clip-path
                 setTimeout(() => {
                     updateSlider(`alert-${r._id}`, 50);
@@ -871,12 +871,12 @@ async function dismissAlertModal() {
     if (modal) {
         modal.style.display = 'none';
     }
-    
+
     // Send acknowledgement to backend
     try {
         await fetch(`${API_URL}/api/reports/notifications/ack`, {
             method: 'PUT',
-            headers: { 
+            headers: {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${user.token}`
             }
@@ -941,31 +941,32 @@ async function initHeatmap() {
             headers: user ? { 'Authorization': `Bearer ${user.token}` } : {}
         });
         const reports = await res.json();
-        
+
         // Default center
         let center = [20.5937, 78.9629];
-        if(reports.length > 0 && reports[0].latitude && reports[0].longitude) {
+        if (reports.length > 0 && reports[0].latitude && reports[0].longitude) {
             center = [reports[0].latitude, reports[0].longitude];
         }
 
         const map = L.map('heatmap-container').setView(center, 13);
-        
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-            attribution: 'Tiles &copy; Esri',
-            maxZoom: 19
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+            subdomains: 'abcd',
+            maxZoom: 20
         }).addTo(map);
 
         const heatData = reports
             .filter(r => r.latitude && r.longitude)
             .map(r => [r.latitude, r.longitude, 0.5 + ((r.priority || 1) * 0.1)]);
-        
+
         if (heatData.length > 0) {
             L.heatLayer(heatData, {
                 radius: 35,
                 blur: 25,
                 maxZoom: 14,
                 minOpacity: 0.6,
-                gradient: {0.3: 'blue', 0.5: 'lime', 0.7: 'yellow', 1.0: 'red'}
+                gradient: { 0.3: 'blue', 0.5: 'lime', 0.7: 'yellow', 1.0: 'red' }
             }).addTo(map);
         }
 
@@ -975,14 +976,14 @@ async function initHeatmap() {
             if (r.latitude && r.longitude) {
                 bounds.push([r.latitude, r.longitude]);
                 const marker = L.marker([r.latitude, r.longitude]).addTo(map);
-                
+
                 let popupContent = `<div style="color: #1e293b; font-family: sans-serif; max-width: 220px; padding: 4px;">`;
                 if (r.category) popupContent += `<strong style="color: #059669; font-size: 0.95rem;">🏷️ ${r.category}</strong><br>`;
                 if (r.description) popupContent += `<p style="font-size: 0.85rem; margin: 4px 0; color: #334155;">${r.description}</p>`;
                 if (r.priority) popupContent += `<span style="font-size: 0.75rem; background: #fee2e2; color: #991b1b; padding: 2px 6px; border-radius: 4px; font-weight: bold;">Priority: ${r.priority}</span>`;
                 if (r.imageUrl) popupContent += `<br><img src="${r.imageUrl}" style="width: 100%; height: 90px; object-fit: cover; border-radius: 6px; margin-top: 6px;">`;
                 popupContent += `</div>`;
-                
+
                 marker.bindPopup(popupContent);
             }
         });
@@ -990,7 +991,7 @@ async function initHeatmap() {
         if (bounds.length > 0) {
             map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
         }
-        
+
     } catch (err) {
         console.error("Heatmap Load Error", err);
     }
@@ -1001,8 +1002,8 @@ function updateSlider(id, value) {
     const beforeImg = document.getElementById(`before-${id}`);
     const line = document.getElementById(`line-${id}`);
     const btn = document.getElementById(`btn-${id}`);
-    
-    if(beforeImg) beforeImg.style.clipPath = `polygon(0 0, ${value}% 0, ${value}% 100%, 0 100%)`;
-    if(line) line.style.left = `${value}%`;
-    if(btn) btn.style.left = `${value}%`;
+
+    if (beforeImg) beforeImg.style.clipPath = `polygon(0 0, ${value}% 0, ${value}% 100%, 0 100%)`;
+    if (line) line.style.left = `${value}%`;
+    if (btn) btn.style.left = `${value}%`;
 }
