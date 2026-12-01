@@ -19,11 +19,12 @@ app.use(helmet({
     contentSecurityPolicy: {
         directives: {
             defaultSrc: ["'self'"],
-            scriptSrc: ["'self'", "'unsafe-inline'", "https://unpkg.com"],
-            styleSrc: ["'self'", "'unsafe-inline'", "https://unpkg.com", "https://fonts.googleapis.com"],
+            scriptSrc: ["'self'", "'unsafe-inline'", "https://unpkg.com", "https://cdn.jsdelivr.net"],
+            scriptSrcAttr: ["'unsafe-inline'"],
+            styleSrc: ["'self'", "'unsafe-inline'", "https://unpkg.com", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com"],
             fontSrc: ["'self'", "https://fonts.gstatic.com"],
-            imgSrc: ["'self'", "data:", "blob:", "https://*.cloudinary.com", "https://*.tile.openstreetmap.org", "https://unpkg.com"],
-            connectSrc: ["'self'", "https://nominatim.openstreetmap.org", "https://generativelanguage.googleapis.com"]
+            imgSrc: ["'self'", "data:", "blob:", "https://*.cloudinary.com", "https://*.tile.openstreetmap.org", "https://*.tile.openstreetmap.fr", "https://server.arcgisonline.com", "https://unpkg.com"],
+            connectSrc: ["'self'", "https://nominatim.openstreetmap.org", "https://generativelanguage.googleapis.com", "https://unpkg.com"]
         }
     },
     crossOriginResourcePolicy: { policy: "cross-origin" }

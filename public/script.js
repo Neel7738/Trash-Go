@@ -3,10 +3,18 @@ const API_URL = ''; // Same origin
 // Check if logged in
 const user = JSON.parse(localStorage.getItem('user'));
 
-if (window.location.pathname.endsWith('index.html') || window.location.pathname.endsWith('/') || window.location.pathname === '') {
-    if (!user) window.location.href = 'login.html';
-    else if (user.role === 'admin') window.location.href = 'admin.html';
-    else {
+const _path = window.location.pathname;
+const _isIndex = _path.endsWith('index.html') || _path.endsWith('/') || _path === '';
+const _isAdmin = _path.includes('admin.html');
+const _isLogin = _path.includes('login.html');
+const _isSignup = _path.includes('signup.html');
+
+if (_isIndex) {
+    if (!user) {
+        window.location.replace('/login.html');
+    } else if (user.role === 'admin') {
+        window.location.replace('/admin.html');
+    } else {
         if (document.getElementById('user-name')) document.getElementById('user-name').innerText = user.name;
         loadMyReports();
         loadLeaderboard();
@@ -23,15 +31,21 @@ if (window.location.pathname.endsWith('index.html') || window.location.pathname.
     }
 }
 
-if (window.location.pathname.includes('admin.html')) {
-    if (!user || user.role !== 'admin') window.location.href = 'login.html';
-    else {
+if (_isAdmin) {
+    if (!user || user.role !== 'admin') {
+        window.location.replace('/login.html');
+    } else {
         if (document.getElementById('admin-name')) document.getElementById('admin-name').innerText = user.name;
         loadAllReports();
         loadAdminWarriors();
         loadAdminRedemptions();
         initHeatmap();
     }
+}
+
+// If already logged in and visiting login/signup, redirect to dashboard
+if ((_isLogin || _isSignup) && user) {
+    window.location.replace(user.role === 'admin' ? '/admin.html' : '/index.html');
 }
 
 // ... (Signup and Login logic remains same, but we can add minor UI feedback)
@@ -220,9 +234,8 @@ if (document.getElementById('report-form')) {
         try {
             const res = await fetch(`${API_URL}/api/reports`, {
                 method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${user.token}`
-                },
+                headers: user?.token ? { 'Authorization': `Bearer ${user.token}` } : {},
+                credentials: 'include',
                 body: formData
             });
             if (res.ok) {
@@ -236,6 +249,10 @@ if (document.getElementById('report-form')) {
             } else {
                 const data = await res.json();
                 alert(data.message);
+                if (res.status === 401) {
+                    logout();
+                    return;
+                }
                 submitBtn.disabled = false;
                 submitBtn.innerText = '🚀 Submit to Network';
             }
@@ -252,8 +269,13 @@ async function loadMyReports() {
     try {
         // Fetch latest user data for points
         const userRes = await fetch(`${API_URL}/api/auth/profile`, {
-            headers: { 'Authorization': `Bearer ${user.token}` }
+            headers: user?.token ? { 'Authorization': `Bearer ${user.token}` } : {},
+            credentials: 'include'
         });
+        if (userRes.status === 401) {
+            logout();
+            return;
+        }
         if (userRes.ok) {
             const userData = await userRes.json();
             const points = userData.ecoPoints || 0;
@@ -361,8 +383,13 @@ async function loadMyReports() {
 async function loadAllReports() {
     try {
         const res = await fetch(`${API_URL}/api/reports/grouped`, {
-            headers: { 'Authorization': `Bearer ${user.token}` }
+            headers: user?.token ? { 'Authorization': `Bearer ${user.token}` } : {},
+            credentials: 'include'
         });
+        if (res.status === 401) {
+            logout();
+            return;
+        }
         const clusters = await res.json();
         
         const container = document.getElementById('location-groups-container');
@@ -462,7 +489,12 @@ async function loadAllReports() {
                                 <label style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; display: block;">Upload Cleaned Verification Image</label>
                                 <input type="file" id="file-${report._id}" accept="image/*" class="form-input" style="padding: 0.5rem;">
                             </div>
-                            ${report.status !== 'Completed' ? `<button class="btn-secondary" onclick="saveAdminUpdate('${report._id}')" style="margin-top: 15px; padding: 0.8rem 1rem; font-size: 0.9rem; width: 100%;">Save Update</button>` : ''}
+                            ${report.status !== 'Completed' ? `<div style="display: flex; gap: 10px; margin-top: 15px;">
+                                <button class="btn-secondary" onclick="saveAdminUpdate('${report._id}')" style="flex: 2; padding: 0.8rem 1rem; font-size: 0.9rem;">Save Update</button>
+                                <button class="btn-secondary" onclick="deleteReportAdmin('${report._id}')" style="flex: 1; padding: 0.8rem 1rem; font-size: 0.9rem; background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.3);">🗑️ Delete</button>
+                            </div>` : `<div style="margin-top: 15px;">
+                                <button class="btn-secondary" onclick="deleteReportAdmin('${report._id}')" style="width: 100%; padding: 0.8rem 1rem; font-size: 0.9rem; background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.3);">🗑️ Delete Report</button>
+                            </div>`}
                         </div>
                     </div>
                 `;
@@ -531,6 +563,26 @@ async function saveAdminUpdate(id) {
     }
 }
 
+async function deleteReportAdmin(id) {
+    if (!confirm('Are you sure you want to delete this report? This cannot be undone.')) return;
+
+    try {
+        const res = await fetch(`${API_URL}/api/reports/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${user.token}` }
+        });
+        const data = await res.json();
+        if (res.ok) {
+            alert("Report deleted successfully.");
+            loadAllReports();
+        } else {
+            alert(data.message);
+        }
+    } catch (err) {
+        console.error(err);
+    }
+}
+
 async function submitRating(id, rating) {
     try {
         const res = await fetch(`${API_URL}/api/reports/${id}/rate`, {
@@ -554,34 +606,58 @@ async function submitRating(id, rating) {
 }
 
 async function redeemReward(points, reward) {
-    if (!confirm(`Redeem ${points} points for ${reward}?`)) return;
+    // Always read the current user fresh from localStorage
+    const currentUser = JSON.parse(localStorage.getItem('user'));
+    if (!currentUser) {
+        alert('Session expired. Please log in again.');
+        window.location.replace('/login.html');
+        return;
+    }
+
+    // Read available points from DOM (populated by loadMyReports)
+    const availablePoints = parseInt(document.getElementById('available-points')?.innerText || '0');
+
+    if (availablePoints < points) {
+        alert(`❌ Insufficient Eco-Points!\n\nYou have ${availablePoints} pts but need ${points} pts for "${reward}".\n\nKeep reporting waste to earn more points! 🌱`);
+        return;
+    }
+
+    if (!confirm(`Redeem ${points} pts for "${reward}"?\n\nYou currently have ${availablePoints} pts.\nAfter redemption: ${availablePoints - points} pts remaining.`)) return;
 
     try {
         const res = await fetch(`${API_URL}/api/auth/redeem`, {
             method: 'POST',
             headers: { 
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${user.token}` 
+                'Authorization': `Bearer ${currentUser.token}` 
             },
+            credentials: 'include',
             body: JSON.stringify({ points, reward })
         });
         const data = await res.json();
         if (res.ok) {
-            alert(`${data.message}\n\nYOUR REDEEM CODE: ${data.redeemCode}\n\nPlease save this code to claim your reward!`);
-            // Refresh reports and points
-            loadMyReports();
+            alert(`✅ ${data.message}\n\nYOUR REDEEM CODE:\n${data.redeemCode}\n\nPlease save this code! Show it to claim your reward.`);
+            loadMyReports(); // Refresh points
         } else {
-            alert(data.message);
+            alert(`❌ ${data.message}`);
         }
     } catch (err) {
         console.error(err);
+        alert('Something went wrong. Please try again.');
     }
 }
 
 // Logout
-function logout() {
-    localStorage.removeItem('user');
-    window.location.href = 'login.html';
+async function logout() {
+    // Clear localStorage FIRST before any async work, so redirect check on login.html
+    // won't find a stale user and bounce back to admin/index.
+    localStorage.clear();
+    try {
+        await fetch(`${API_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' });
+    } catch (_) {
+        // Ignore network errors so redirect still completes
+    }
+    window.location.replace('/login.html');
 }
 
 // Leaderboard Loading
@@ -867,28 +943,53 @@ async function initHeatmap() {
         const reports = await res.json();
         
         // Default center
-        let center = [0, 0];
-        if(reports.length > 0) {
+        let center = [20.5937, 78.9629];
+        if(reports.length > 0 && reports[0].latitude && reports[0].longitude) {
             center = [reports[0].latitude, reports[0].longitude];
         }
 
         const map = L.map('heatmap-container').setView(center, 13);
         
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-            subdomains: 'abcd',
-            maxZoom: 20
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri',
+            maxZoom: 19
         }).addTo(map);
 
-        const heatData = reports.map(r => [r.latitude, r.longitude, 0.5 + (r.priority * 0.1)]);
+        const heatData = reports
+            .filter(r => r.latitude && r.longitude)
+            .map(r => [r.latitude, r.longitude, 0.5 + ((r.priority || 1) * 0.1)]);
         
-        L.heatLayer(heatData, {
-            radius: 35,
-            blur: 25,
-            maxZoom: 14,
-            minOpacity: 0.6,
-            gradient: {0.3: 'blue', 0.5: 'lime', 0.7: 'yellow', 1.0: 'red'}
-        }).addTo(map);
+        if (heatData.length > 0) {
+            L.heatLayer(heatData, {
+                radius: 35,
+                blur: 25,
+                maxZoom: 14,
+                minOpacity: 0.6,
+                gradient: {0.3: 'blue', 0.5: 'lime', 0.7: 'yellow', 1.0: 'red'}
+            }).addTo(map);
+        }
+
+        // Add interactive location markers for each reported waste spot
+        const bounds = [];
+        reports.forEach(r => {
+            if (r.latitude && r.longitude) {
+                bounds.push([r.latitude, r.longitude]);
+                const marker = L.marker([r.latitude, r.longitude]).addTo(map);
+                
+                let popupContent = `<div style="color: #1e293b; font-family: sans-serif; max-width: 220px; padding: 4px;">`;
+                if (r.category) popupContent += `<strong style="color: #059669; font-size: 0.95rem;">🏷️ ${r.category}</strong><br>`;
+                if (r.description) popupContent += `<p style="font-size: 0.85rem; margin: 4px 0; color: #334155;">${r.description}</p>`;
+                if (r.priority) popupContent += `<span style="font-size: 0.75rem; background: #fee2e2; color: #991b1b; padding: 2px 6px; border-radius: 4px; font-weight: bold;">Priority: ${r.priority}</span>`;
+                if (r.imageUrl) popupContent += `<br><img src="${r.imageUrl}" style="width: 100%; height: 90px; object-fit: cover; border-radius: 6px; margin-top: 6px;">`;
+                popupContent += `</div>`;
+                
+                marker.bindPopup(popupContent);
+            }
+        });
+
+        if (bounds.length > 0) {
+            map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
+        }
         
     } catch (err) {
         console.error("Heatmap Load Error", err);

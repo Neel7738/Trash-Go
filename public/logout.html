@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Logging out...</title>
+    <style>
+        body {
+            margin: 0;
+            background: #0a0a0f;
+            color: #fff;
+            font-family: sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        p { opacity: 0.6; }
+    </style>
+</head>
+<body>
+    <div style="font-size: 2rem;">🌱</div>
+    <p>Clearing session, redirecting to login...</p>
+    <script>
+        // Clear ALL local storage and session storage - no script.js involved
+        localStorage.clear();
+        sessionStorage.clear();
+
+        // Clear the auth cookie by calling the logout API
+        fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+            .catch(() => {}) // ignore errors
+            .finally(() => {
+                window.location.replace('/login.html');
+            });
+    </script>
+</body>
+</html>

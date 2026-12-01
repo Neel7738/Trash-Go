@@ -121,7 +121,7 @@ router.get('/', protect, admin, async (req, res) => {
 // User/Admin: Get basic heatmap data
 router.get('/heatmap', async (req, res) => {
     try {
-        const reports = await Report.find({ status: { $ne: 'Completed' } }).select('latitude longitude priority');
+        const reports = await Report.find({ status: { $ne: 'Completed' } }).select('latitude longitude priority category severity description imageUrl');
         res.json(reports);
     } catch (error) {
         res.status(500).json({ message: process.env.NODE_ENV === 'production' ? 'Server error' : error.message });
@@ -279,11 +279,8 @@ router.delete('/:id', protect, admin, async (req, res) => {
     try {
         const report = await Report.findById(req.params.id);
         if (report) {
-            if (report.status !== 'Completed') {
-                return res.status(400).json({ message: 'Only Completed reports can be deleted' });
-            }
             await report.deleteOne();
-            res.json({ message: 'Report removed' });
+            res.json({ message: 'Report deleted successfully' });
         } else {
             res.status(404).json({ message: 'Report not found' });
         }
